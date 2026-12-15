@@ -1,0 +1,35 @@
+name: ${STUDENT:=lozhkin}-l3
+
+mgmt:
+  network: clab-${STUDENT:=lozhkin}-l3
+  ipv4-subnet: 10.103.${N:=3}.0/24
+
+topology:
+  kinds:
+    sonic-vs:
+      image: sonic-course:202511
+    linux:
+      image: lab-tools:1.0
+
+  nodes:
+    leaf1: {kind: sonic-vs}
+    leaf2: {kind: sonic-vs}
+    host1:
+      kind: linux
+      exec: ["ip link set eth1 mtu 1500", "ip addr add 192.168.${N:=3}.11/24 dev eth1"]
+    host2:
+      kind: linux
+      exec: ["ip link set eth1 mtu 1500", "ip addr add 192.168.${N:=3}.12/24 dev eth1"]
+    host3:
+      kind: linux
+      exec: ["ip link set eth1 mtu 1500"]     # адрес сегмента B зададите сами на этапе 5
+    host4:
+      kind: linux
+      exec: ["ip link set eth1 mtu 1500"]
+
+  links:
+    - endpoints: ["host1:eth1", "leaf1:eth1"]   # leaf1 Ethernet0, VLAN A
+    - endpoints: ["leaf1:eth2", "leaf2:eth2"]   # Ethernet4 <-> Ethernet4, underlay
+    - endpoints: ["host2:eth1", "leaf2:eth1"]   # leaf2 Ethernet0, VLAN A
+    - endpoints: ["host3:eth1", "leaf1:eth3"]   # leaf1 Ethernet8, VLAN B
+    - endpoints: ["host4:eth1", "leaf2:eth3"]   # leaf2 Ethernet8, VLAN B
