@@ -1,0 +1,12 @@
+# Local secrets
+.env
+**/.env
+*.pem
+*.key
+id_rsa
+id_ed25519
+**/secrets/
+
+# Python temporary files
+__pycache__/
+*.py[cod]
